@@ -20,7 +20,6 @@ Gem::Specification.new do |s|
 
   s.metadata = {
     "homepage_uri"      => s.homepage,
-    "source_code_uri"   => "https://github.com/ajaya/lunchmoney-sdk-ruby",
     "changelog_uri"     => "https://github.com/ajaya/lunchmoney-sdk-ruby/blob/main/CHANGELOG.md",
     "bug_tracker_uri"   => "https://github.com/ajaya/lunchmoney-sdk-ruby/issues",
     "documentation_uri" => "https://rubydoc.info/gems/lunchmoney-sdk-ruby",

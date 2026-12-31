@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Remove the gemspec's `source_code_uri`, which duplicated `homepage_uri` and made `gem build` warn.
+
 ## [2.9.1] - 2026-12-30
 
 ### Added

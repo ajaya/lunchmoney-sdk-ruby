@@ -26,9 +26,7 @@ build/
 /vendor/bundle
 /lib/bundler/man/
 
-# For a gem, ignore these:
-Gemfile.lock
-.ruby-version
+# Gemfile.lock and .ruby-version are committed: CI and contributors use the same versions.
 
 # IDE / editor:
 .ruby-lsp/

@@ -16,7 +16,7 @@ This server only reads data; the Ruby SDK still supports its full set of APIs.
 From this checkout, use Ruby 4.0.10 and run `bundle install`. MCP dependencies
 are in the `mcp` Gemfile group. Ordinary gem consumers continue to install only
 HTTPX and logger. To use the executable from an installed gem, also run
-`gem install mcp -v '~> 1.10'` and `gem install rackup webrick`.
+`gem install mcp -v '~> 1.15'` and `gem install puma rack`.
 
 Set `LUNCHMONEY_ACCESS_TOKEN` in your environment using your normal secret
 management. Never place the token in command arguments or commit it to Git.

@@ -1,5 +1,7 @@
 # lunchmoney-sdk-ruby
 
+[![CI](https://github.com/ajaya/lunchmoney-sdk-ruby/actions/workflows/ci.yml/badge.svg)](https://github.com/ajaya/lunchmoney-sdk-ruby/actions/workflows/ci.yml) [![Gem Version](https://img.shields.io/gem/v/lunchmoney-sdk-ruby)](https://rubygems.org/gems/lunchmoney-sdk-ruby) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 Ruby SDK for the [Lunch Money](https://lunchmoney.app) API v2.
 
 Auto-generated from the official [OpenAPI specification](https://lunchmoney.dev) using [OpenAPI Generator](https://openapi-generator.tech).

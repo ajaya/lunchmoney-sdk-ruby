@@ -26,7 +26,7 @@ begin
   require 'lunchmoney-sdk-ruby/mcp_server'
   LunchMoney::MCPServer.run(**options)
 rescue LoadError
-  warn 'MCP dependencies are missing. Run bundle install in the checkout, or gem install mcp rackup webrick.'
+  warn 'MCP dependencies are missing. Run bundle install in the checkout, or gem install mcp puma rack.'
   exit 1
 rescue OptionParser::ParseError, KeyError, ArgumentError => error
   warn error.message

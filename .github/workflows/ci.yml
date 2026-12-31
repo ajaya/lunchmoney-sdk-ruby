@@ -4,7 +4,13 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
@@ -12,10 +18,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ruby-version: ['3.4', '4.0.10']
+        ruby-version: ["3.4", "4.0.10"]
 
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Ruby ${{ matrix.ruby-version }}
         uses: ruby/setup-ruby@v1
@@ -27,4 +35,4 @@ jobs:
         run: bundle exec rspec
 
       - name: Build gem
-        run: gem build lunchmoney-sdk-ruby.gemspec
+        run: gem build *.gemspec

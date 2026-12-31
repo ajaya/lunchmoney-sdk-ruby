@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.9.1] - 2026-12-30
+
+### Added
+
+- SECURITY.md (private vulnerability reporting), CONTRIBUTING.md, issue and pull request templates,
+  and Dependabot for Bundler and GitHub Actions.
+- Releases publish through RubyGems trusted publishing (OIDC) when a `v*` tag is pushed.
+
 ### Fixed
 
 - Response models no longer reject stored data longer than the API's write limits. A single
@@ -23,6 +31,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   uses it instead of running the generator in place.
 - Models and APIs regenerated with openapi-generator 7.28.0 (`require 'cgi/escape'` for Ruby 4.0).
 - Ruby 4.0.10 for development and CI; dependencies updated, including `mcp` 1.15.
+- The optional MCP server's HTTP mode runs on Puma 8 instead of WEBrick and rackup. Under WEBrick,
+  a request rejected before its body was read (a foreign `Origin`) could get a TCP reset instead of 403.
 
 ### Added
 

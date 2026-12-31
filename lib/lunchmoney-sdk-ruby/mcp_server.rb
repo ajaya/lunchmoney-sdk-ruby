@@ -73,17 +73,24 @@ module LunchMoney
         return ::MCP::Server::Transports::StdioTransport.new(server).open
       end
 
-      require 'rackup/handler/webrick'
+      require 'rack'
+      require 'puma'
+      require 'puma/configuration'
+      require 'puma/launcher'
       transport = ::MCP::Server::Transports::StreamableHTTPTransport.new(
         server, stateless: true, enable_json_response: true
       )
       server.transport = transport
-      app = ->(env) { transport.handle_request(Rack::Request.new(env)) }
-      Rackup::Handler::WEBrick.run(
-        Rack::Builder.new { map('/mcp') { run app } },
-        Host: '127.0.0.1', Port: port,
-        Logger: WEBrick::Log.new($stderr, WEBrick::Log::WARN), AccessLog: []
-      )
+      app = Rack::Builder.new { map('/mcp') { run transport } }.to_app
+      # Puma reads the whole request body before the app runs, so a request the transport rejects
+      # early (a foreign Origin gets 403) still receives its response instead of a TCP reset.
+      config = Puma::Configuration.new({ config_files: ['-'] }) do |c|
+        c.bind "tcp://127.0.0.1:#{port}"
+        c.app app
+        c.threads 0, 5
+        c.quiet
+      end
+      Puma::Launcher.new(config, log_writer: Puma::LogWriter.new($stderr, $stderr)).run
     end
 
     private_class_method :define_tool

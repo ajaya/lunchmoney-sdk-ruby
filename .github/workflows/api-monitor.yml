@@ -23,13 +23,13 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: '4.0.9'
+          ruby-version: '4.0.10'
           bundler-cache: true
 
       - name: Install openapi-generator-cli
         run: |
           npm install -g @openapitools/openapi-generator-cli
-          openapi-generator-cli version-manager set 7.20.0
+          openapi-generator-cli version-manager set 7.28.0
 
       - name: Fetch latest OpenAPI spec
         env:
@@ -68,24 +68,9 @@ jobs:
           # Update the committed spec
           cp /tmp/latest-spec.json openapi/lunchmoney-v2.json
 
-          # Regenerate SDK
-          openapi-generator-cli generate \
-            -i openapi/lunchmoney-v2.json \
-            -g ruby \
-            -o . \
-            --additional-properties=gemName=lunchmoney-sdk-ruby,moduleName=LunchMoney \
-            --skip-validate-spec
-
-      - name: Apply post-generation fixes
-        if: steps.diff.outputs.changed == 'true'
-        run: |
-          # Fix known generator bug: empty cookie auth 'in' field
-          sed -i "s/in: ,$/in: 'cookie',/" lib/lunchmoney-sdk-ruby/configuration.rb
-
-          # Fix api_client cookie auth support (if overwritten by generator)
-          if ! grep -q "when 'cookie'" lib/lunchmoney-sdk-ruby/api_client.rb; then
-            sed -i "/when 'query'/a\\        when 'cookie' then header_params['Cookie'] = \"\#{auth_setting[:key]}=\#{auth_setting[:value]}\"" lib/lunchmoney-sdk-ruby/api_client.rb
-          fi
+          # Regenerate models and APIs only (hand-written files are left alone), with the
+          # response string limits relaxed. See scripts/regenerate-sdk.sh.
+          OPENAPI_GENERATOR=openapi-generator-cli ./scripts/regenerate-sdk.sh
 
       - name: Run tests
         if: steps.diff.outputs.changed == 'true'

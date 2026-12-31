@@ -13,7 +13,7 @@ This server only reads data; the Ruby SDK still supports its full set of APIs.
 
 ## Install and run
 
-From this checkout, use Ruby 4.0.9 and run `bundle install`. MCP dependencies
+From this checkout, use Ruby 4.0.10 and run `bundle install`. MCP dependencies
 are in the `mcp` Gemfile group. Ordinary gem consumers continue to install only
 HTTPX and logger. To use the executable from an installed gem, also run
 `gem install mcp -v '~> 1.10'` and `gem install rackup webrick`.
@@ -63,7 +63,7 @@ url = "http://127.0.0.1:9294/mcp"
 
 Use one entry per server. The executable works from other working directories
 and loads dependencies from this checkout. Ensure its Ruby executable is on
-the client's PATH, or configure an absolute Ruby 4.0.9 path as `command` and put
+the client's PATH, or configure an absolute Ruby 4.0.10 path as `command` and put
 the script path in `args`.
 
 ## Testing

@@ -2,7 +2,8 @@
 set -euo pipefail
 
 # Regenerate the SDK from the OpenAPI spec.
-# Requires: openapi-generator-cli (https://openapi-generator.tech)
+# Requires: openapi-generator (https://openapi-generator.tech), jq, ruby, rsync.
+# Set OPENAPI_GENERATOR to use another command, such as the npm openapi-generator-cli.
 #
 # Usage:
 #   ./scripts/regenerate-sdk.sh [path-to-spec]
@@ -22,16 +23,33 @@ fi
 echo "Regenerating SDK from: $SPEC_FILE"
 
 # Strip "x-internal": true so the generator produces models for all schemas
-PROCESSED_SPEC="$(mktemp)"
-trap 'rm -f "$PROCESSED_SPEC"' EXIT
-jq 'walk(if type == "object" then del(."x-internal") else . end)' "$SPEC_FILE" > "$PROCESSED_SPEC"
+WORK_DIR="$(mktemp -d)"
+trap 'rm -rf "$WORK_DIR"' EXIT
+jq 'walk(if type == "object" then del(."x-internal") else . end)' "$SPEC_FILE" > "$WORK_DIR/stripped.json"
 
-openapi-generator generate \
-  -i "$PROCESSED_SPEC" \
+# Drop write-side string limits from response schemas: stored data can exceed them, and the
+# generated setters would raise ArgumentError while parsing a list (see the script's header).
+ruby "$SCRIPT_DIR/relax-response-constraints.rb" "$WORK_DIR/stripped.json" "$WORK_DIR/spec.json"
+
+# Generate into a scratch directory and copy back only the generated code. Generating in place
+# would overwrite hand-written files (configuration.rb, api_client.rb, gemspec, README, specs).
+"${OPENAPI_GENERATOR:-openapi-generator}" generate \
+  -i "$WORK_DIR/spec.json" \
   -g ruby \
-  -o "$REPO_ROOT" \
+  -o "$WORK_DIR/out" \
   --additional-properties=gemName=lunchmoney-sdk-ruby,moduleName=LunchMoney,gemVersion=$GEM_VERSION,library=httpx \
   --skip-validate-spec
+
+GEN_LIB="$WORK_DIR/out/lib/lunchmoney-sdk-ruby"
+rsync -a --delete "$GEN_LIB/models/" "$REPO_ROOT/lib/lunchmoney-sdk-ruby/models/"
+rsync -a --delete "$GEN_LIB/api/" "$REPO_ROOT/lib/lunchmoney-sdk-ruby/api/"
+rsync -a --exclude mcp.md "$WORK_DIR/out/docs/" "$REPO_ROOT/docs/"
+cp "$WORK_DIR/out/.openapi-generator/VERSION" "$REPO_ROOT/.openapi-generator/VERSION"
+if ! diff -q "$WORK_DIR/out/lib/lunchmoney-sdk-ruby.rb" "$REPO_ROOT/lib/lunchmoney-sdk-ruby.rb" >/dev/null; then
+  echo "NOTE: lib/lunchmoney-sdk-ruby.rb differs from the generated one (new or removed models?)."
+  echo "      Compare with: $WORK_DIR/out/lib/lunchmoney-sdk-ruby.rb (kept until this script exits)"
+  diff "$WORK_DIR/out/lib/lunchmoney-sdk-ruby.rb" "$REPO_ROOT/lib/lunchmoney-sdk-ruby.rb" || true
+fi
 
 echo "SDK regenerated successfully."
 echo "Review changes with: git diff"

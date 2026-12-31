@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Response models no longer reject stored data longer than the API's write limits. A single
+  transaction whose `original_name` was over 140 characters made `get_all_transactions` raise
+  `ArgumentError` for the whole batch. `scripts/relax-response-constraints.rb` now removes
+  string length and pattern limits from every schema a response can contain, before generation.
+  Write-only request models keep their limits. This fix was previously hand-applied in 6cd2adb and
+  lost on the next regeneration; it is now part of `scripts/regenerate-sdk.sh`.
+
+### Changed
+
+- `scripts/regenerate-sdk.sh` generates into a temporary directory and copies back only models,
+  APIs and docs, so regeneration no longer overwrites hand-written files. The API monitor workflow
+  uses it instead of running the generator in place.
+- Models and APIs regenerated with openapi-generator 7.28.0 (`require 'cgi/escape'` for Ruby 4.0).
+- Ruby 4.0.10 for development and CI; dependencies updated, including `mcp` 1.15.
+
 ### Added
 
 - Optional `lunchmoney-mcp` executable with 16 read-only tools, structured responses, stdio and local Streamable HTTP transports.
